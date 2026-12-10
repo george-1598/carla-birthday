@@ -15,7 +15,7 @@ export interface Voucher { title?: string; amount?: string; code?: string; note?
 export interface CaseState {
   name: string;
   solved: Step[];
-  photos: { puzzle?: string; george?: string; credits?: string[] };
+  photos: { puzzle?: string; george?: string; credits?: (string | { path: string; caption?: string })[] };
   finale: {
     letter: string;
     voucher: Voucher;

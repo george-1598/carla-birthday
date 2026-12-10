@@ -188,7 +188,7 @@ button:disabled { cursor: default; }
 .suspect { display: flex; gap: 14px; text-align: left; background: var(--night-2); border: 1px solid rgba(227, 179, 65, 0.35); border-radius: 10px; padding: 12px; align-items: flex-start; }
 .suspect.crossed { opacity: 0.4; text-decoration: line-through; }
 .suspect.guilty { border: 2px solid var(--red); background: #3a1219; }
-.mugshot { flex: 0 0 64px; height: 80px; background: repeating-linear-gradient(0deg, #ddd 0 1px, #bbb 1px 10px); background-size: cover; background-position: center; color: var(--ink); display: grid; place-items: center; font-family: var(--deco); font-size: 1.5rem; border-radius: 4px; }
+.mugshot { filter: grayscale(1) contrast(1.1); flex: 0 0 64px; height: 80px; background: repeating-linear-gradient(0deg, #ddd 0 1px, #bbb 1px 10px); background-size: cover; background-position: center; color: var(--ink); display: grid; place-items: center; font-family: var(--deco); font-size: 1.5rem; border-radius: 4px; }
 .suspect-body { display: flex; flex-direction: column; gap: 2px; }
 .suspect-body strong { font-family: var(--serif); font-size: 1.1rem; }
 .role { font-size: 0.85rem; color: var(--gold); }
@@ -225,7 +225,9 @@ button:disabled { cursor: default; }
 .credits { text-align: center; padding: 20px 0; border-top: 1px solid rgba(227, 179, 65, 0.3); }
 .credits .deco { font-size: 2.6rem; margin: 0; }
 .credit-photos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 18px 0; }
-.credit-photos img { width: 44%; max-width: 220px; aspect-ratio: 1; object-fit: cover; background: var(--cream); padding: 6px 6px 22px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); }
+.polaroid { width: 44%; max-width: 220px; margin: 0; background: var(--cream); padding: 6px 6px 4px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); }
+.polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.polaroid figcaption { font-family: 'Playfair Display', serif; font-style: italic; color: #555; font-size: 0.95rem; min-height: 22px; padding-top: 2px; }
 .credits-small { color: var(--muted); font-size: 0.85rem; }
 .hb { font-family: var(--deco); color: var(--gold); font-size: 1.8rem; margin-top: 18px; }
 

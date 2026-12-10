@@ -36,7 +36,7 @@ export default function Finale({ token, state, onState, onBack }: Props) {
   const [saved, setSaved] = useState(!!f.promisePick);
   const options = useMemo(weekends, []);
   const v = f.voucher;
-  const credits = (state.photos.credits ?? []).map(photoUrl);
+  const credits = (state.photos.credits ?? []).map((c) => (typeof c === 'string' ? { src: photoUrl(c), caption: '' } : { src: photoUrl(c.path), caption: c.caption ?? '' }));
 
   useEffect(() => {
     if (typedAll) return;
@@ -108,7 +108,12 @@ export default function Finale({ token, state, onState, onBack }: Props) {
             <p>as the newest host of the podcast</p>
             {credits.length > 0 && (
               <div className="credit-photos">
-                {credits.map((src, i) => src && <img key={i} src={src} alt="" loading="lazy" style={{ rotate: `${((i * 53) % 9) - 4}deg` }} />)}
+                {credits.map((c, i) => (
+                  <figure key={i} className="polaroid" style={{ rotate: `${((i * 53) % 9) - 4}deg` }}>
+                    <img src={c.src} alt="" loading="lazy" />
+                    {c.caption && <figcaption>{c.caption}</figcaption>}
+                  </figure>
+                ))}
               </div>
             )}
             <p className="credits-small">
