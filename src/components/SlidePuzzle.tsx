@@ -6,7 +6,7 @@ import Done from './Done';
 const N = 3;
 const EMPTY = N * N - 1;
 /** The "Give up" button appears after this many moves or this long, whichever comes first. */
-const GIVE_UP_AFTER = 200;
+const GIVE_UP_AFTER = 50;
 const GIVE_UP_AFTER_MS = 120_000;
 
 function shuffled(): number[] {
