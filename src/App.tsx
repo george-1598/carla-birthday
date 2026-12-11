@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { caseToken, forgetLocal, loadCase, remember, restart, solve, store, type CaseState, type Step } from './lib/api';
 import { EPISODES } from './story';
+import { useT } from './i18n';
 import ColdOpen from './components/ColdOpen';
 import Hub from './components/Hub';
 import Building from './components/Building';
@@ -12,6 +13,7 @@ import Finale from './components/Finale';
 type View = { kind: 'hub' } | { kind: 'episode'; step: Step } | { kind: 'finale' };
 
 export default function App() {
+  const t = useT();
   const [token] = useState(caseToken);
   const [state, setState] = useState<CaseState | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
@@ -49,17 +51,17 @@ export default function App() {
   if (failed) {
     return (
       <Screen>
-        <p className="typed">The line to the building went dead.</p>
-        <button className="btn" onClick={load}>Try again</button>
+        <p className="typed">{t.lineDead}</p>
+        <button className="btn" onClick={load}>{t.tryAgain}</button>
       </Screen>
     );
   }
-  if (state === undefined) return <Screen><p className="typed blink">Opening the case file…</p></Screen>;
+  if (state === undefined) return <Screen><p className="typed blink">{t.opening}</p></Screen>;
   if (state === null) {
     return (
       <Screen>
-        <h1 className="deco">Private investigation</h1>
-        <p className="typed">This case file is sealed. If you were sent a link, open it again from the message.</p>
+        <h1 className="deco">{t.privateInvestigation}</h1>
+        <p className="typed">{t.sealed}</p>
       </Screen>
     );
   }
@@ -81,9 +83,9 @@ export default function App() {
     return (
       <div className="episode">
         <header className="ep-head">
-          <button className="link" onClick={back}>← All episodes</button>
-          <div className="ep-kicker">Episode {ep.number}</div>
-          <h1 className="deco">{ep.title}</h1>
+          <button className="link" onClick={back}>{t.allEpisodes}</button>
+          <div className="ep-kicker">{t.episode(ep.number)}</div>
+          <h1 className="deco">{t.episodes[ep.number - 1].title}</h1>
         </header>
         {view.step === 'search' && <Building {...props} />}
         {view.step === 'cipher' && <Cipher {...props} />}

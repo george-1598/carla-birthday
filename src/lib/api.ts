@@ -20,6 +20,7 @@ export interface CaseState {
     letter: string;
     voucher: Voucher;
     promise: { title?: string; note?: string };
+    translations?: Partial<Record<string, { letter?: string; voucherNote?: string; promiseTitle?: string; promiseNote?: string }>>;
   } | null;
 }
 
@@ -50,7 +51,7 @@ export async function restart(token: string): Promise<CaseState> {
 /** Forgets everything this device remembers about the case (searched flats, intro seen). */
 export function forgetLocal() {
   for (const key of Object.keys(localStorage)) {
-    if (key.startsWith('omitb-') && key !== 'omitb-token' && key !== 'omitb-player') localStorage.removeItem(key);
+    if (key.startsWith('omitb-') && !['omitb-token', 'omitb-player', 'omitb-lang'].includes(key)) localStorage.removeItem(key);
   }
 }
 

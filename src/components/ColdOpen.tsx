@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
 import Skyline from './Skyline';
+import { useT } from '../i18n';
 
 export default function ColdOpen({ name, onDone }: { name: string; onDone: () => void }) {
-  const lines = [
-    'New York. The night before December 11th.',
-    'In a grand old building on the Upper West Side, something has gone missing.',
-    'A birthday present. Taken from the mailroom.',
-    'The residents have started a podcast to crack the case. They need a new host.',
-    `${name}, this one’s yours.`,
-  ];
+  const t = useT();
+  const lines = t.coldLines(name);
   const [shown, setShown] = useState(0);
   useEffect(() => {
     if (shown > lines.length) return;
@@ -26,17 +22,17 @@ export default function ColdOpen({ name, onDone }: { name: string; onDone: () =>
       </div>
       {finished && (
         <div className="cold-title fade-in">
-          <div className="on-air">● On air</div>
+          <div className="on-air">{t.onAir}</div>
           <h1 className="show-title">
             <span>Only Mysteries</span>
             <small>in the</small>
             <span>Building</span>
           </h1>
-          <div className="season">Season {name}</div>
-          <button className="btn big" onClick={onDone}>Start recording 🎙️</button>
+          <div className="season">{t.season(name)}</div>
+          <button className="btn big" onClick={onDone}>{t.startRecording}</button>
         </div>
       )}
-      {!finished && <p className="skip">tap to skip</p>}
+      {!finished && <p className="skip">{t.tapToSkip}</p>}
       <Skyline />
     </div>
   );

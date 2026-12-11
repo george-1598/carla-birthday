@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import type { EpisodeProps } from '../App';
-import { CIPHER_PLAIN, CIPHER_SHIFT } from '../story';
+import { CIPHER_SHIFT } from '../story';
+import { useT } from '../i18n';
 import Done from './Done';
 
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -8,7 +9,8 @@ const shift = (text: string, n: number) =>
   text.replace(/[A-Z]/g, (c) => A[(A.indexOf(c) + n + 26 * 4) % 26]);
 
 export default function Cipher({ solved, submit, onDone }: EpisodeProps) {
-  const coded = useMemo(() => shift(CIPHER_PLAIN, CIPHER_SHIFT), []);
+  const t = useT();
+  const coded = useMemo(() => shift(t.cipherPlain, CIPHER_SHIFT), [t]);
   const [turn, setTurn] = useState(solved ? CIPHER_SHIFT : 0);
   const [busy, setBusy] = useState(false);
   const [nope, setNope] = useState(false);
@@ -33,9 +35,7 @@ export default function Cipher({ solved, submit, onDone }: EpisodeProps) {
   return (
     <div className="ep-content">
       <p className="narration">
-        The page from the mailroom is covered in nonsense. But every great podcast host knows a <strong>shift cipher</strong> when
-        they see one: each letter has been moved the same number of places along the alphabet. Turn the wheel until the page
-        makes sense.
+        {t.cipherIntro[0]}<strong>{t.cipherIntro[1]}</strong>{t.cipherIntro[2]}
       </p>
 
       <div className="torn-page">
@@ -58,28 +58,28 @@ export default function Cipher({ solved, submit, onDone }: EpisodeProps) {
             </span>
           ))}
         </div>
-        <div className="wheel-note">top: the page · bottom: what it really says</div>
+        <div className="wheel-note">{t.wheelNote}</div>
       </div>
 
       {!solved && (
         <>
           <div className="wheel-controls">
-            <button className="btn round" onClick={() => rotate(-1)} aria-label="Shift back">−</button>
-            <span className="shift-read">Shift {norm}</span>
-            <button className="btn round" onClick={() => rotate(1)} aria-label="Shift forward">+</button>
+            <button className="btn round" onClick={() => rotate(-1)} aria-label={t.shiftBack}>−</button>
+            <span className="shift-read">{t.shift(norm)}</span>
+            <button className="btn round" onClick={() => rotate(1)} aria-label={t.shiftForward}>+</button>
           </div>
           <div className="cta-bar">
-            <button className="btn" disabled={busy} onClick={check}>The page makes sense now</button>
-            {nope && <p className="nope">Hmm. That still reads like gibberish to the producers. Keep turning.</p>}
+            <button className="btn" disabled={busy} onClick={check}>{t.pageMakesSense}</button>
+            {nope && <p className="nope">{t.nope}</p>}
             {!hint ? (
-              <button className="link" onClick={() => setHint(true)}>I need a hint</button>
+              <button className="link" onClick={() => setHint(true)}>{t.needHint}</button>
             ) : (
-              <p className="hint">Hint: a three-letter word appears twice. In English it’s probably “THE”.</p>
+              <p className="hint">{t.hint}</p>
             )}
           </div>
         </>
       )}
-      {solved && <Done onDone={onDone} text={`“${CIPHER_PLAIN}.” Someone close to you. Very close.`} />}
+      {solved && <Done onDone={onDone} text={t.cipherDone(t.cipherPlain)} />}
     </div>
   );
 }

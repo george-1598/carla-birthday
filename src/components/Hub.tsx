@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CaseState, Step } from '../lib/api';
 import { EPISODES } from '../story';
 import Evidence from './Evidence';
+import { useT } from '../i18n';
 
 interface Props {
   state: CaseState;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function Hub({ state, onOpen, onFinale, onReplayIntro, onStartOver }: Props) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -39,14 +41,14 @@ export default function Hub({ state, onOpen, onFinale, onReplayIntro, onStartOve
             <small>in the</small>
             <span>Building</span>
           </h1>
-          <div className="season">Season {state.name} · a true-crime podcast</div>
+          <div className="season">{t.seasonPodcast(state.name)}</div>
         </div>
       </div>
 
       {closed && (
         <button className="finale-cta" onClick={onFinale}>
-          <span className="stamp">Case closed</span>
-          <span>Open the confession →</span>
+          <span className="stamp">{t.caseClosed}</span>
+          <span>{t.openConfession}</span>
         </button>
       )}
 
@@ -59,9 +61,9 @@ export default function Hub({ state, onOpen, onFinale, onReplayIntro, onStartOve
               <button className={`ep ${solved ? 'solved' : ''} ${open ? '' : 'locked'}`} disabled={!open} onClick={() => onOpen(ep.step)}>
                 <span className="ep-num">{solved ? '✓' : open ? '▶' : '🔒'}</span>
                 <span className="ep-body">
-                  <span className="ep-kicker">Episode {ep.number}</span>
-                  <span className="ep-title">{ep.title}</span>
-                  <span className="ep-teaser">{open ? ep.teaser : 'Solve the previous episode to unlock.'}</span>
+                  <span className="ep-kicker">{t.episode(ep.number)}</span>
+                  <span className="ep-title">{t.episodes[ep.number - 1].title}</span>
+                  <span className="ep-teaser">{open ? t.episodes[ep.number - 1].teaser : t.solvePrevious}</span>
                 </span>
               </button>
             </li>
@@ -72,19 +74,19 @@ export default function Hub({ state, onOpen, onFinale, onReplayIntro, onStartOve
       <Evidence state={state} />
 
       <div className="hub-footer">
-        <button className="link quiet" onClick={onReplayIntro}>Replay the cold open</button>
-        <button className="link quiet" onClick={() => setConfirming(true)}>Start over</button>
+        <button className="link quiet" onClick={onReplayIntro}>{t.replayIntro}</button>
+        <button className="link quiet" onClick={() => setConfirming(true)}>{t.startOver}</button>
       </div>
 
       {confirming && (
         <div className="sheet-backdrop" onClick={() => !busy && setConfirming(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-kicker">Start over</div>
-            <h2>Reopen the case from the beginning?</h2>
-            <p className="typed">Every solved episode and every pinned clue will be wiped. The building forgets you were ever here.</p>
-            {failed && <p className="typed">The line to the building went dead. Try again.</p>}
-            <button className="btn" disabled={busy} onClick={startOver}>Yes, start over</button>
-            <button className="link" disabled={busy} onClick={() => setConfirming(false)}>Keep my progress</button>
+            <div className="sheet-kicker">{t.startOver}</div>
+            <h2>{t.startOverTitle}</h2>
+            <p className="typed">{t.startOverText}</p>
+            {failed && <p className="typed">{t.lineDead}</p>}
+            <button className="btn" disabled={busy} onClick={startOver}>{t.startOverYes}</button>
+            <button className="link" disabled={busy} onClick={() => setConfirming(false)}>{t.keepProgress}</button>
           </div>
         </div>
       )}

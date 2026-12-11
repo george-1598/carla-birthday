@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { photoUrl, type CaseState } from '../lib/api';
+import { useLang, useT } from '../i18n';
 import Confetti from './Confetti';
 
 interface Props {
@@ -8,56 +9,64 @@ interface Props {
 }
 
 export default function Finale({ state, onBack }: Props) {
+  const t = useT();
+  const { lang } = useLang();
   const f = state.finale!;
+  // English lives in letter / voucher / promise; other languages in translations.
+  const tr = lang === 'en' ? undefined : f.translations?.[lang];
+  const letter = tr?.letter || f.letter;
+  const voucherNote = tr?.voucherNote || f.voucher.note;
+  const promiseTitle = tr?.promiseTitle || f.promise.title || t.marathon;
+  const promiseNote = tr?.promiseNote || f.promise.note;
+
   const [chars, setChars] = useState(0);
-  const typedAll = chars >= f.letter.length;
-  const v = f.voucher;
+  const typedAll = chars >= letter.length;
   const credits = (state.photos.credits ?? []).map(photoUrl);
 
   useEffect(() => {
     if (typedAll) return;
-    const t = setTimeout(() => setChars((c) => c + 2), 28);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setChars((c) => c + 2), 28);
+    return () => clearTimeout(timer);
   }, [chars, typedAll]);
 
   return (
     <div className="screen finale">
       <Confetti />
-      <button className="link" onClick={onBack}>← All episodes</button>
-      <div className="ep-kicker">Season finale</div>
-      <h1 className="deco">The Confession</h1>
+      <button className="link" onClick={onBack}>{t.allEpisodes}</button>
+      <div className="ep-kicker">{t.seasonFinale}</div>
+      <h1 className="deco">{t.confession}</h1>
 
-      <div className="letter" onClick={() => setChars(f.letter.length)}>
-        <p className="typed">{f.letter.slice(0, chars)}{!typedAll && <span className="caret">▌</span>}</p>
+      <div className="letter" onClick={() => setChars(letter.length)}>
+        <p className="typed">{letter.slice(0, chars)}{!typedAll && <span className="caret">▌</span>}</p>
       </div>
 
       {typedAll && (
         <div className="fade-in">
-          <h2 className="exhibit-title">Recovered from the thief</h2>
+          <h2 className="exhibit-title">{t.recovered}</h2>
 
           <div className="voucher">
-            <div className="voucher-kicker">Exhibit D</div>
-            <div className="voucher-title">{v.title || 'Gift voucher'}</div>
-            {v.note && <p className="voucher-note">{v.note}</p>}
+            <div className="voucher-kicker">{t.exhibitD}</div>
+            <div className="voucher-title">{t.giftVoucher}</div>
+            {voucherNote && <p className="voucher-note">{voucherNote}</p>}
             <div className="voucher-books" aria-hidden>📚</div>
           </div>
 
           <div className="ticket">
             <div className="ticket-stub">
-              <span>ADMIT</span>
+              <span>{t.admit}</span>
               <strong>2</strong>
             </div>
             <div className="ticket-main">
-              <div className="voucher-kicker">Exhibit E · Home cinema</div>
-              <div className="ticket-title">{f.promise.title || 'Marathon night'}</div>
-              {f.promise.note && <p className="voucher-note">{f.promise.note}</p>}
+              <div className="voucher-kicker">{t.exhibitE}</div>
+              <div className="ticket-title">{promiseTitle}</div>
+              {promiseNote && <p className="voucher-note">{promiseNote}</p>}
             </div>
           </div>
 
           <section className="credits">
-            <div className="ep-kicker">Starring</div>
+            <div className="ep-kicker">{t.starring}</div>
             <h2 className="deco">{state.name}</h2>
-            <p>as the newest host of the podcast</p>
+            <p>{t.newestHost}</p>
             {credits.length > 0 && (
               <div className="credit-photos">
                 {credits.map((src, i) => (
@@ -67,10 +76,8 @@ export default function Finale({ state, onBack }: Props) {
                 ))}
               </div>
             )}
-            <p className="credits-small">
-              Also featuring: Teddy the doorman, Mrs. Pemberton, Lucien Marsh, Agatha the cat, and George as the thief.
-            </p>
-            <p className="hb">Happy birthday, Carla 🎂</p>
+            <p className="credits-small">{t.alsoFeaturing}</p>
+            <p className="hb">{t.happyBirthday(state.name)}</p>
           </section>
         </div>
       )}

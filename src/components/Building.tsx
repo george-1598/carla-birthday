@@ -1,10 +1,14 @@
 import { useState } from 'react';
 import type { EpisodeProps } from '../App';
 import { remember, store } from '../lib/api';
-import { CLUES, UNITS, type Unit } from '../story';
+import { CLUE_ICONS, CLUE_IDS, UNITS } from '../story';
+import { useT } from '../i18n';
+
+type Unit = (typeof UNITS)[number];
 import Done from './Done';
 
 export default function Building({ solved, submit, onDone }: EpisodeProps) {
+  const t = useT();
   const [searched, setSearched] = useState<string[]>(() => remember('searched', []));
   const [open, setOpen] = useState<Unit | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,14 +37,13 @@ export default function Building({ solved, submit, onDone }: EpisodeProps) {
   return (
     <div className="ep-content">
       <p className="narration">
-        The present is gone. The building is quiet, but someone in here knows something. Tap a window to knock on a door.
-        Find <strong>three clues</strong>.
+        {t.buildingIntro[0]}<strong>{t.buildingIntro[1]}</strong>{t.buildingIntro[2]}
       </p>
 
       <div className="clue-count">
-        {(['page', 'bookmark', 'ribbon'] as const).map((c) => {
+        {CLUE_IDS.map((c) => {
           const got = solved || found.some((u) => u.clue === c);
-          return <span key={c} className={`clue-slot ${got ? 'got' : ''}`}>{got ? CLUES[c].icon : '?'}</span>;
+          return <span key={c} className={`clue-slot ${got ? 'got' : ''}`}>{got ? CLUE_ICONS[c] : '?'}</span>;
         })}
       </div>
 
@@ -50,10 +53,10 @@ export default function Building({ solved, submit, onDone }: EpisodeProps) {
           const visited = searched.includes(u.id);
           return (
             <button key={u.id} className={`floor ${u.id === 'roof' ? 'roof' : ''} ${u.id === 'mail' ? 'basement' : ''}`} onClick={() => visit(u)}>
-              <span className="floor-label">{u.label}</span>
+              <span className="floor-label">{t.units[u.id].label ?? u.id}</span>
               <span className={`window ${visited ? 'visited' : 'lit'}`} />
               <span className={`window ${visited ? 'visited' : ''} ${u.clue && visited ? 'has-clue' : ''}`}>
-                {u.clue && visited ? CLUES[u.clue].icon : ''}
+                {u.clue && visited ? CLUE_ICONS[u.clue] : ''}
               </span>
               <span className={`window ${visited ? 'visited' : 'lit'}`} />
             </button>
@@ -64,24 +67,24 @@ export default function Building({ solved, submit, onDone }: EpisodeProps) {
 
       {allFound && !solved && (
         <div className="cta-bar fade-in">
-          <p>Three clues. That torn page is the strangest of them…</p>
-          <button className="btn" disabled={busy} onClick={wrap}>Wrap the episode</button>
+          <p>{t.threeCluesFound}</p>
+          <button className="btn" disabled={busy} onClick={wrap}>{t.wrapEpisode}</button>
         </div>
       )}
-      {solved && <Done onDone={onDone} text="Three clues pinned to the board. Next: that torn page." />}
+      {solved && <Done onDone={onDone} text={t.buildingDone} />}
 
       {open && (
         <div className="sheet-backdrop" onClick={() => setOpen(null)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-kicker">{open.label}</div>
-            <h2>{open.resident}</h2>
-            <p className="typed">{open.text}</p>
+            <div className="sheet-kicker">{t.units[open.id].label ?? open.id}</div>
+            <h2>{t.units[open.id].resident}</h2>
+            <p className="typed">{t.units[open.id].text}</p>
             {open.clue && (
               <div className="found">
-                <span>{CLUES[open.clue].icon}</span> <strong>{CLUES[open.clue].name}</strong> pinned to the evidence board
+                <span>{CLUE_ICONS[open.clue]}</span> <strong>{t.clues[open.clue].name}</strong> {t.pinned}
               </div>
             )}
-            <button className="btn" onClick={() => setOpen(null)}>Back to the building</button>
+            <button className="btn" onClick={() => setOpen(null)}>{t.backToBuilding}</button>
           </div>
         </div>
       )}

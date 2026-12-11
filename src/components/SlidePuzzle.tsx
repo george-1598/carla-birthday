@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EpisodeProps } from '../App';
 import { photoUrl } from '../lib/api';
 import Done from './Done';
+import { useT } from '../i18n';
 
 const N = 3;
 const EMPTY = N * N - 1;
@@ -29,6 +30,7 @@ function neighbours(i: number) {
 const isSolved = (t: number[]) => t.every((v, i) => v === i);
 
 export default function SlidePuzzle({ solved, submit, onDone, state }: EpisodeProps) {
+  const t = useT();
   const img = photoUrl(state.photos.puzzle);
   const [tiles, setTiles] = useState<number[]>(() => (solved ? [...Array(N * N).keys()] : shuffled()));
   const [moves, setMoves] = useState(0);
@@ -63,53 +65,52 @@ export default function SlidePuzzle({ solved, submit, onDone, state }: EpisodePr
   return (
     <div className="ep-content">
       <p className="narration">
-        Under the door of the guest flat, the super found a photograph, torn into nine pieces. One piece is missing. Slide the
-        others back into place: whoever kept this photo knows you <em>very</em> well.
+        {t.puzzleIntro[0]}<em>{t.puzzleIntro[1]}</em>{t.puzzleIntro[2]}
       </p>
 
       <div className={`photo-card ${flipped ? 'flipped' : ''}`}>
         <div className="photo-front">
           <div className={`slide ${complete ? 'complete' : ''}`} style={{ ['--n' as string]: N }}>
-            {tiles.map((t, pos) => {
-              const show = t !== EMPTY || complete;
+            {tiles.map((tile, pos) => {
+              const show = tile !== EMPTY || complete;
               return (
                 <button
-                  key={t}
+                  key={tile}
                   className={`tile ${show ? '' : 'empty'} ${img ? '' : 'no-img'}`}
                   style={{
                     gridRow: Math.floor(pos / N) + 1,
                     gridColumn: (pos % N) + 1,
                     backgroundImage: show ? bg : undefined,
-                    backgroundPosition: `${((t % N) / (N - 1)) * 100}% ${(Math.floor(t / N) / (N - 1)) * 100}%`,
+                    backgroundPosition: `${((tile % N) / (N - 1)) * 100}% ${(Math.floor(tile / N) / (N - 1)) * 100}%`,
                   }}
                   onClick={() => tap(pos)}
-                  aria-label={`Piece ${t + 1}`}
+                  aria-label={t.piece(tile + 1)}
                 >
-                  {!img && show && <span>{t + 1}</span>}
+                  {!img && show && <span>{tile + 1}</span>}
                 </button>
               );
             })}
           </div>
         </div>
         <div className="photo-back" onClick={() => setFlipped(false)}>
-          <p className="pencil">family album</p>
-          <p className="pencil-sub">(written on the back, in pencil)</p>
+          <p className="pencil">{t.pencil}</p>
+          <p className="pencil-sub">{t.pencilSub}</p>
         </div>
       </div>
-      {flipped && <button className="link center-link" onClick={() => setFlipped(false)}>Turn the photo over</button>}
-      {complete && !flipped && <button className="link center-link" onClick={() => setFlipped(true)}>Look at the back</button>}
+      {flipped && <button className="link center-link" onClick={() => setFlipped(false)}>{t.turnOver}</button>}
+      {complete && !flipped && <button className="link center-link" onClick={() => setFlipped(true)}>{t.lookBack}</button>}
 
       {!complete && (
         <div className="cta-bar">
-          <p className="moves">{moves} moves</p>
+          <p className="moves">{t.moves(moves)}</p>
           {(timeUp || moves >= GIVE_UP_AFTER) && (
             <button className="btn give-up fade-in" onClick={() => setTiles([...Array(N * N).keys()])}>
-              Give up (show me the photo)
+              {t.giveUp}
             </button>
           )}
         </div>
       )}
-      {solved && flipped && <Done onDone={onDone} text="Exhibit C pinned. Someone kept a photo of you from the family album. Time to line up the suspects." />}
+      {solved && flipped && <Done onDone={onDone} text={t.puzzleDone} />}
     </div>
   );
 }

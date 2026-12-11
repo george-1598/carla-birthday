@@ -1,9 +1,12 @@
-export default function Done({ text, onDone, label = 'Back to the episodes' }: { text: string; onDone: () => void; label?: string }) {
+import { useT } from '../i18n';
+
+export default function Done({ text, onDone, label }: { text: string; onDone: () => void; label?: string }) {
+  const t = useT();
   return (
     <div className="cta-bar done fade-in">
-      <span className="stamp small">Solved</span>
+      <span className="stamp small">{t.solved}</span>
       <p>{text}</p>
-      <button className="btn" onClick={onDone}>{label}</button>
+      <button className="btn" onClick={onDone}>{label ?? t.backToEpisodes}</button>
     </div>
   );
 }
