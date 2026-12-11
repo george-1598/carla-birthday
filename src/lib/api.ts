@@ -28,20 +28,20 @@ export function photoUrl(path: string | undefined): string | undefined {
 }
 
 export async function loadCase(token: string): Promise<CaseState | null> {
-  const { data, error } = await supabase.rpc('omitb_state', { p_token: token });
+  const { data, error } = await supabase.rpc('omitb_state', { p_token: token, p_player: playerId() });
   if (error) throw error;
   return (data as CaseState) ?? null;
 }
 
 export async function solve(token: string, step: Step, answer: string): Promise<{ ok: boolean; state: CaseState }> {
-  const { data, error } = await supabase.rpc('omitb_solve', { p_token: token, p_step: step, p_answer: answer });
+  const { data, error } = await supabase.rpc('omitb_solve', { p_token: token, p_player: playerId(), p_step: step, p_answer: answer });
   if (error) throw error;
   if (!data) throw new Error('Unknown case');
   return data as { ok: boolean; state: CaseState };
 }
 
 export async function restart(token: string): Promise<CaseState> {
-  const { data, error } = await supabase.rpc('omitb_restart', { p_token: token });
+  const { data, error } = await supabase.rpc('omitb_restart', { p_token: token, p_player: playerId() });
   if (error) throw error;
   if (!data) throw new Error('Unknown case');
   return data as CaseState;
@@ -50,8 +50,21 @@ export async function restart(token: string): Promise<CaseState> {
 /** Forgets everything this device remembers about the case (searched flats, intro seen). */
 export function forgetLocal() {
   for (const key of Object.keys(localStorage)) {
-    if (key.startsWith('omitb-') && key !== 'omitb-token') localStorage.removeItem(key);
+    if (key.startsWith('omitb-') && key !== 'omitb-token' && key !== 'omitb-player') localStorage.removeItem(key);
   }
+}
+
+/**
+ * Who is playing: a random id kept in this browser. Progress belongs to it, so
+ * "Start over" only wipes this player's game, not anyone else's on the same link.
+ */
+export function playerId(): string {
+  let id = localStorage.getItem('omitb-player');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('omitb-player', id);
+  }
+  return id;
 }
 
 /** The case token comes from the link (#token) and is remembered on this device. */
