@@ -237,3 +237,4 @@ button:disabled { cursor: default; }
   0% { opacity: 1; transform: translateY(0) rotate(0); }
   100% { opacity: 0.9; transform: translateY(105vh) rotate(720deg); }
 }
+.btn.give-up { background: var(--cream); box-shadow: 0 0 0 2px var(--night), 0 0 0 3px var(--muted); }

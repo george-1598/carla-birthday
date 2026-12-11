@@ -5,6 +5,9 @@ import Done from './Done';
 
 const N = 3;
 const EMPTY = N * N - 1;
+/** The "Give up" button appears after this many moves or this long, whichever comes first. */
+const GIVE_UP_AFTER = 200;
+const GIVE_UP_AFTER_MS = 120_000;
 
 function shuffled(): number[] {
   const tiles = [...Array(N * N).keys()];
@@ -30,14 +33,13 @@ export default function SlidePuzzle({ solved, submit, onDone, state }: EpisodePr
   const [tiles, setTiles] = useState<number[]>(() => (solved ? [...Array(N * N).keys()] : shuffled()));
   const [moves, setMoves] = useState(0);
   const [flipped, setFlipped] = useState(solved);
-  const [favour, setFavour] = useState(false);
   const complete = solved || isSolved(tiles);
-  const sent = useRef(false);
-
+  const [timeUp, setTimeUp] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setFavour(true), 120_000);
+    const t = setTimeout(() => setTimeUp(true), GIVE_UP_AFTER_MS);
     return () => clearTimeout(t);
   }, []);
+  const sent = useRef(false);
 
   useEffect(() => {
     if (!complete || solved || sent.current) return;
@@ -100,9 +102,9 @@ export default function SlidePuzzle({ solved, submit, onDone, state }: EpisodePr
       {!complete && (
         <div className="cta-bar">
           <p className="moves">{moves} moves</p>
-          {favour && (
-            <button className="link" onClick={() => setTiles([...Array(N * N).keys()])}>
-              Call in a favour from the super (solve it for me)
+          {(timeUp || moves >= GIVE_UP_AFTER) && (
+            <button className="btn give-up fade-in" onClick={() => setTiles([...Array(N * N).keys()])}>
+              Give up (show me the photo)
             </button>
           )}
         </div>
