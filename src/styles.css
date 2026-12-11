@@ -207,8 +207,6 @@ button:disabled { cursor: default; }
 .voucher { background: linear-gradient(135deg, #1f3f35, var(--green)); border: 2px solid var(--gold); border-radius: 14px; padding: 22px; text-align: center; margin-bottom: 18px; position: relative; overflow: hidden; }
 .voucher-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--gold); }
 .voucher-title { font-family: var(--serif); font-size: 1.5rem; margin: 6px 0; }
-.voucher-amount { font-family: var(--deco); font-size: 2.6rem; color: var(--gold); }
-.voucher-code { font-family: var(--type); background: var(--cream); color: var(--ink); display: inline-block; padding: 6px 14px; border-radius: 6px; letter-spacing: 0.15em; margin: 6px 0; user-select: all; }
 .voucher-note { margin: 8px 0 0; font-size: 0.95rem; }
 .voucher-books { position: absolute; right: -6px; bottom: -10px; font-size: 3.4rem; opacity: 0.25; }
 
@@ -218,9 +216,6 @@ button:disabled { cursor: default; }
 .ticket-main { padding: 16px; flex: 1; }
 .ticket-main .voucher-kicker { color: var(--cream); opacity: 0.8; }
 .ticket-title { font-family: var(--deco); font-size: 1.5rem; color: var(--gold); }
-.ticket-pick { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; font-size: 0.9rem; }
-.ticket-pick select { font: inherit; padding: 8px; border-radius: 8px; border: 0; background: var(--cream); color: var(--ink); }
-.ticket-saved { font-family: var(--type); font-size: 0.85rem; margin: 8px 0 0; }
 
 .credits { text-align: center; padding: 20px 0; border-top: 1px solid rgba(227, 179, 65, 0.3); }
 .credits .deco { font-size: 2.6rem; margin: 0; }

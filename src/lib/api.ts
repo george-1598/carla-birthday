@@ -11,7 +11,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persist
 export type Step = 'search' | 'cipher' | 'photo' | 'accuse';
 export const STEPS: Step[] = ['search', 'cipher', 'photo', 'accuse'];
 
-export interface Voucher { title?: string; amount?: string; code?: string; note?: string }
+export interface Voucher { title?: string; note?: string }
 export interface CaseState {
   name: string;
   solved: Step[];
@@ -20,7 +20,6 @@ export interface CaseState {
     letter: string;
     voucher: Voucher;
     promise: { title?: string; note?: string };
-    promisePick: string | null;
   } | null;
 }
 
@@ -39,13 +38,6 @@ export async function solve(token: string, step: Step, answer: string): Promise<
   if (error) throw error;
   if (!data) throw new Error('Unknown case');
   return data as { ok: boolean; state: CaseState };
-}
-
-export async function pickWeekend(token: string, pick: string): Promise<CaseState> {
-  const { data, error } = await supabase.rpc('omitb_pick_weekend', { p_token: token, p_pick: pick });
-  if (error) throw error;
-  if (!data) throw new Error('Case not closed yet');
-  return data as CaseState;
 }
 
 /** The case token comes from the link (#token) and is remembered on this device. */

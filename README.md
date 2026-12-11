@@ -23,11 +23,11 @@ npm run dev     # then open http://localhost:5173/carla-birthday/#<case token>
 |---|---|
 | `scripts/sql.sh file.sql` | Run SQL against the project |
 | `scripts/add-photo.sh <token> puzzle\|george\|credits photo.jpg` | Add a photo |
-| `scripts/watch.sh <token>` | See every attempt and the picked weekend |
+| `scripts/watch.sh <token>` | See every attempt |
 | `scripts/reset.sh <token>` | Start a case over |
 
 Edit the letter or rewards with SQL, e.g.
-`update omitb_cases set letter = '…', voucher = '{"title":"…","amount":"…","code":"…","note":"…"}' where token = '…';`
+`update omitb_cases set letter = '…', voucher = '{"title":"…","note":"…"}' where token = '…';`
 
 ## Deploy
 

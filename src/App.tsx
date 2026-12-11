@@ -72,7 +72,7 @@ export default function App() {
   const done = (step: Step) => (step === 'accuse' ? setView({ kind: 'finale' }) : back());
 
   if (view.kind === 'finale' && state.finale) {
-    return <Finale token={token!} state={state} onState={setState} onBack={back} />;
+    return <Finale state={state} onBack={back} />;
   }
   if (view.kind === 'episode') {
     const ep = EPISODES.find((e) => e.step === view.step)!;

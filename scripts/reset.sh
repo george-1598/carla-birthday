@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start a case over (progress, attempts and the picked weekend). Photos stay.
+# Start a case over (progress and attempts). Photos stay.
 #   scripts/reset.sh <case token>
 set -euo pipefail
 [[ "$1" =~ ^[a-f0-9]+$ ]] || { echo "Bad case token." >&2; exit 1; }
