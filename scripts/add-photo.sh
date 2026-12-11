@@ -2,12 +2,12 @@
 # Add a photo to a case.
 #   scripts/add-photo.sh <case token> puzzle  photo.jpg   # Episode 3 slide puzzle (square-ish works best)
 #   scripts/add-photo.sh <case token> george  photo.jpg   # George's mugshot in the suspect lineup
-#   scripts/add-photo.sh <case token> credits photo.jpg [caption]  # Appends to the finale's photo credits
+#   scripts/add-photo.sh <case token> credits photo.jpg   # Appends to the finale's photo credits
 # Photos go to the public "omitb" bucket under random names; only the case's
 # link can find them. Requires `npx supabase login` (same as scripts/sql.sh).
 set -euo pipefail
 
-CASE="$1"; SLOT="$2"; FILE="$3"; CAPTION="${4:-}"
+CASE="$1"; SLOT="$2"; FILE="$3"
 REF="bqxkqiugvsclczhnszlp"
 TOKEN="${SUPABASE_ACCESS_TOKEN:-$(security find-generic-password -s 'Supabase CLI' -a supabase -w 2>/dev/null || true)}"
 TOKEN="${TOKEN#go-keyring-base64:}"
@@ -34,8 +34,7 @@ curl -sS --fail-with-body -X POST "https://$REF.supabase.co/storage/v1/object/om
   -H "Authorization: Bearer $KEY" -H "apikey: $KEY" -H "Content-Type: image/jpeg" --data-binary @"$TMP/p.jpg" >/dev/null
 
 if [[ "$SLOT" == credits ]]; then
-  ITEM="$(python3 -c 'import json,sys; print(json.dumps({"path": sys.argv[1], "caption": sys.argv[2]}).replace("\x27", "\x27\x27"))' "$OBJ" "$CAPTION")"
-  SQL="update public.omitb_cases set photos = jsonb_set(photos, '{credits}', coalesce(photos->'credits', '[]'::jsonb) || jsonb_build_array('$ITEM'::jsonb)) where token = '$CASE';"
+  SQL="update public.omitb_cases set photos = jsonb_set(photos, '{credits}', coalesce(photos->'credits', '[]'::jsonb) || to_jsonb('$OBJ'::text)) where token = '$CASE';"
 else
   SQL="update public.omitb_cases set photos = jsonb_set(photos, '{$SLOT}', to_jsonb('$OBJ'::text)) where token = '$CASE';"
 fi

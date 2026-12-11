@@ -12,7 +12,7 @@ export default function Finale({ state, onBack }: Props) {
   const [chars, setChars] = useState(0);
   const typedAll = chars >= f.letter.length;
   const v = f.voucher;
-  const credits = (state.photos.credits ?? []).map((c) => (typeof c === 'string' ? { src: photoUrl(c), caption: '' } : { src: photoUrl(c.path), caption: c.caption ?? '' }));
+  const credits = (state.photos.credits ?? []).map(photoUrl);
 
   useEffect(() => {
     if (typedAll) return;
@@ -60,10 +60,9 @@ export default function Finale({ state, onBack }: Props) {
             <p>as the newest host of the podcast</p>
             {credits.length > 0 && (
               <div className="credit-photos">
-                {credits.map((c, i) => (
+                {credits.map((src, i) => (
                   <figure key={i} className="polaroid" style={{ rotate: `${((i * 53) % 9) - 4}deg` }}>
-                    <img src={c.src} alt="" loading="lazy" />
-                    {c.caption && <figcaption>{c.caption}</figcaption>}
+                    <img src={src} alt="" loading="lazy" />
                   </figure>
                 ))}
               </div>
