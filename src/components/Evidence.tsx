@@ -7,7 +7,7 @@ export default function Evidence({ state }: { state: CaseState }) {
   const items: { icon: string; name: string; note: string }[] = [];
   if (s.includes('search')) (['page', 'bookmark', 'ribbon'] as ClueId[]).forEach((c) => items.push(CLUES[c]));
   if (s.includes('cipher')) items.push({ icon: '🔓', name: 'Decoded page', note: `“${CIPHER_PLAIN}”` });
-  if (s.includes('photo')) items.push({ icon: '🖼️', name: 'Exhibit C', note: 'On the back, in pencil: “family album, 2021”' });
+  if (s.includes('photo')) items.push({ icon: '🖼️', name: 'Exhibit C', note: 'On the back, in pencil: “family album”' });
   if (s.includes('accuse')) items.push({ icon: '🕵️', name: 'The thief', note: 'George. Of course it was George.' });
 
   return (
