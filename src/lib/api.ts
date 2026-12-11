@@ -40,6 +40,20 @@ export async function solve(token: string, step: Step, answer: string): Promise<
   return data as { ok: boolean; state: CaseState };
 }
 
+export async function restart(token: string): Promise<CaseState> {
+  const { data, error } = await supabase.rpc('omitb_restart', { p_token: token });
+  if (error) throw error;
+  if (!data) throw new Error('Unknown case');
+  return data as CaseState;
+}
+
+/** Forgets everything this device remembers about the case (searched flats, intro seen). */
+export function forgetLocal() {
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith('omitb-') && key !== 'omitb-token') localStorage.removeItem(key);
+  }
+}
+
 /** The case token comes from the link (#token) and is remembered on this device. */
 export function caseToken(): string | null {
   const fromHash = location.hash.replace(/^#/, '').trim();

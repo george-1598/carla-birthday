@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { caseToken, loadCase, remember, solve, store, type CaseState, type Step } from './lib/api';
+import { caseToken, forgetLocal, loadCase, remember, restart, solve, store, type CaseState, type Step } from './lib/api';
 import { EPISODES } from './story';
 import ColdOpen from './components/ColdOpen';
 import Hub from './components/Hub';
@@ -98,6 +98,12 @@ export default function App() {
       onOpen={(step) => setView({ kind: 'episode', step })}
       onFinale={() => setView({ kind: 'finale' })}
       onReplayIntro={() => { store('intro', false); setIntroSeen(false); }}
+      onStartOver={async () => {
+        const fresh = await restart(token!);
+        forgetLocal();
+        setState(fresh);
+        setIntroSeen(false);
+      }}
     />
   );
 }

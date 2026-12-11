@@ -60,7 +60,8 @@ button:disabled { cursor: default; }
 .btn.big { font-size: 1.15rem; padding: 14px 28px; }
 .btn.round { width: 48px; height: 48px; padding: 0; font-size: 1.5rem; }
 .link { background: none; border: 0; color: var(--gold); padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; }
-.link.quiet { color: var(--muted); display: block; margin: 28px auto 0; font-size: 0.9rem; }
+.link.quiet { color: var(--muted); font-size: 0.9rem; }
+.hub-footer { display: flex; justify-content: center; gap: 24px; margin-top: 28px; }
 .center-link { display: block; margin: 10px auto 0; }
 
 /* ---------------------------------------------------------- cold open */

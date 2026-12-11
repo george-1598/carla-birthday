@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CaseState, Step } from '../lib/api';
 import { EPISODES } from '../story';
 import Evidence from './Evidence';
@@ -7,9 +8,25 @@ interface Props {
   onOpen: (step: Step) => void;
   onFinale: () => void;
   onReplayIntro: () => void;
+  onStartOver: () => Promise<void>;
 }
 
-export default function Hub({ state, onOpen, onFinale, onReplayIntro }: Props) {
+export default function Hub({ state, onOpen, onFinale, onReplayIntro, onStartOver }: Props) {
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const startOver = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await onStartOver();
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  };
+
   const next = EPISODES.find((e) => !state.solved.includes(e.step));
   const closed = !!state.finale;
   return (
@@ -54,7 +71,23 @@ export default function Hub({ state, onOpen, onFinale, onReplayIntro }: Props) {
 
       <Evidence state={state} />
 
-      <button className="link quiet" onClick={onReplayIntro}>Replay the cold open</button>
+      <div className="hub-footer">
+        <button className="link quiet" onClick={onReplayIntro}>Replay the cold open</button>
+        <button className="link quiet" onClick={() => setConfirming(true)}>Start over</button>
+      </div>
+
+      {confirming && (
+        <div className="sheet-backdrop" onClick={() => !busy && setConfirming(false)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-kicker">Start over</div>
+            <h2>Reopen the case from the beginning?</h2>
+            <p className="typed">Every solved episode and every pinned clue will be wiped. The building forgets you were ever here.</p>
+            {failed && <p className="typed">The line to the building went dead. Try again.</p>}
+            <button className="btn" disabled={busy} onClick={startOver}>Yes, start over</button>
+            <button className="link" disabled={busy} onClick={() => setConfirming(false)}>Keep my progress</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
