@@ -92,7 +92,7 @@ export default function SlidePuzzle({ solved, submit, onDone, state }: EpisodePr
           </div>
         </div>
         <div className="photo-back" onClick={() => setFlipped(false)}>
-          <p className="pencil">my favourite cousin ♥</p>
+          <p className="pencil">family album, 2021</p>
           <p className="pencil-sub">(written on the back, in pencil)</p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export default function SlidePuzzle({ solved, submit, onDone, state }: EpisodePr
           )}
         </div>
       )}
-      {solved && flipped && <Done onDone={onDone} text="Exhibit C pinned. Family, and a cousin at that. Time to line up the suspects." />}
+      {solved && flipped && <Done onDone={onDone} text="Exhibit C pinned. Someone kept a photo of you from the family album. Time to line up the suspects." />}
     </div>
   );
 }
